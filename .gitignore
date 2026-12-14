@@ -14,8 +14,9 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Archives from sync
-*.tar.gz
+# Archives from sync (keep manifest / small files if needed)
+deploy/local-sync/*.tar.gz
+deploy/local-sync/*.sql
 
 # Local-only SSH helper (uses env password)
 scripts/server_setup.py

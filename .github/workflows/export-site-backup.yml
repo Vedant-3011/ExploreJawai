@@ -1,0 +1,25 @@
+name: Export production backup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create DB/uploads/plugins backup on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          command_timeout: 20m
+          script_stop: true
+          script: |
+            REPO=/var/www/html/domain/explorejawai.com/repo
+            cd "${REPO}"
+            git fetch --prune origin main
+            git reset --hard origin/main
+            bash "${REPO}/deploy/export-production-backup.sh"
+            echo "Download SFTP: /var/www/html/domain/explorejawai.com/backups/latest/"
+            ls -la /var/www/html/domain/explorejawai.com/backups/latest/
