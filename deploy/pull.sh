@@ -7,9 +7,9 @@ PUBLIC="${SITE_ROOT}/public_html"
 
 # Preserves DB content: rsync never touches wp-config.php, uploads, or posts.
 cd "${REPO_DIR}"
-git fetch origin
-git checkout main
-git pull --ff-only origin main
+git fetch --prune origin main || git remote prune origin
+git checkout -f main
+git reset --hard "origin/main" 2>/dev/null || git pull --ff-only origin main
 # origin on server: git@github-explorejawai:Vedant-3011/ExploreJawai.git
 
 rsync -a --delete \
