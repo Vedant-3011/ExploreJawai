@@ -1,0 +1,25 @@
+name: Audit WordPress security (production)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run security audit on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            REPO=/var/www/html/domain/explorejawai.com/repo
+            PUBLIC=/var/www/html/domain/explorejawai.com/public_html
+            cd "${REPO}"
+            git fetch origin
+            git checkout main
+            git pull --ff-only origin main
+            rsync -a "${REPO}/public_html/wp-content/mu-plugins/" "${PUBLIC}/wp-content/mu-plugins/" 2>/dev/null || true
+            bash "${REPO}/deploy/harden-wp-security.sh" "${PUBLIC}"

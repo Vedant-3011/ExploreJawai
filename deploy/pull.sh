@@ -23,6 +23,7 @@ rsync -a --delete \
 chown -R www-data:www-data "${PUBLIC}"
 bash "${REPO_DIR}/deploy/repair-wp-config-fs-method.sh" "${PUBLIC}"
 bash "${REPO_DIR}/deploy/fix-wp-content-permissions.sh" "${PUBLIC}"
+bash "${REPO_DIR}/deploy/harden-wp-security.sh" "${PUBLIC}"
 
 bash "${REPO_DIR}/deploy/repair-block-theme.sh" "${PUBLIC}"
 WP_PATH="${PUBLIC}" bash "${REPO_DIR}/deploy/set-about-page.sh"
