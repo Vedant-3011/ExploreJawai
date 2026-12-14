@@ -1,0 +1,26 @@
+name: Restore WordPress plugins (production)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-install missing plugins on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          command_timeout: 15m
+          script: |
+            REPO=/var/www/html/domain/explorejawai.com/repo
+            PUBLIC=/var/www/html/domain/explorejawai.com/public_html
+            cd "${REPO}"
+            git fetch --prune origin main
+            git reset --hard origin/main
+            bash "${REPO}/deploy/fix-wp-content-permissions.sh" "${PUBLIC}"
+            bash "${REPO}/deploy/restore-wordpress-plugins.sh" "${PUBLIC}"
+            chown -R www-data:www-data "${PUBLIC}/wp-content/plugins" 2>/dev/null || true

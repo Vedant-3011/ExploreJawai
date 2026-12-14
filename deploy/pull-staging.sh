@@ -17,6 +17,7 @@ rsync -a --delete \
   --exclude 'wp-content/uploads/' \
   --exclude 'wp-content/upgrade/' \
   --exclude 'wp-content/upgrade-temp-backup/' \
+  --exclude 'wp-content/plugins/' \
   "${REPO_DIR}/public_html/" "${PUBLIC}/"
 
 chown -R www-data:www-data "${PUBLIC}"

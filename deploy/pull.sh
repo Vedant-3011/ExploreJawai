@@ -18,12 +18,14 @@ rsync -a --delete \
   --exclude 'wp-content/uploads/' \
   --exclude 'wp-content/upgrade/' \
   --exclude 'wp-content/upgrade-temp-backup/' \
+  --exclude 'wp-content/plugins/' \
   "${REPO_DIR}/public_html/" "${PUBLIC}/"
 
 chown -R www-data:www-data "${PUBLIC}"
 bash "${REPO_DIR}/deploy/repair-wp-config-fs-method.sh" "${PUBLIC}"
 bash "${REPO_DIR}/deploy/fix-wp-content-permissions.sh" "${PUBLIC}"
 bash "${REPO_DIR}/deploy/harden-wp-security.sh" "${PUBLIC}"
+bash "${REPO_DIR}/deploy/restore-wordpress-plugins.sh" "${PUBLIC}"
 
 bash "${REPO_DIR}/deploy/repair-block-theme.sh" "${PUBLIC}"
 WP_PATH="${PUBLIC}" bash "${REPO_DIR}/deploy/set-about-page.sh"
