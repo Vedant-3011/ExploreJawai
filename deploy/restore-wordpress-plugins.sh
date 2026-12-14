@@ -10,61 +10,51 @@ wp() {
 
 echo "=== Restore plugins from WordPress.org (if missing) ==="
 
-# Slug => folder expected by WordPress active_plugins option (when known).
-declare -A ORG_PLUGINS=(
-	[contact-form-7]=contact-form-7
-	[disable-comments]=disable-comments
-	[google-site-kit]=google-site-kit
-	[jetpack]=jetpack
-	[wordpress-seo]=wordpress-seo
-	[wp-seopress]=wp-seopress
-)
-
-for slug in "${!ORG_PLUGINS[@]}"; do
-	dir="${ORG_PLUGINS[$slug]}"
+install_if_missing() {
+	local slug="$1"
+	local dir="$2"
 	if [[ -d "${PUBLIC}/wp-content/plugins/${dir}" ]] && compgen -G "${PUBLIC}/wp-content/plugins/${dir}/*.php" >/dev/null; then
 		echo "OK: ${dir} already on disk"
 		wp plugin activate "${dir}" 2>/dev/null || true
-		continue
+		return 0
 	fi
-	echo "Installing ${slug}..."
-	if wp plugin is-installed "${slug}" 2>/dev/null; then
-		wp plugin install "${slug}" --force --activate 2>/dev/null || wp plugin activate "${slug}" 2>/dev/null || true
-	else
-		wp plugin install "${slug}" --activate 2>/dev/null || {
-			echo "WARN: could not install ${slug}" >&2
-		}
-	fi
-done
+	echo "Installing ${slug} → ${dir}..."
+	wp plugin install "${slug}" --activate 2>/dev/null \
+		|| wp plugin install "${slug}" --force --activate 2>/dev/null \
+		|| echo "WARN: could not install ${slug}" >&2
+}
 
-echo "--- Custom plugins (not on WordPress.org) — must exist on server or be uploaded in wp-admin ---"
+install_if_missing contact-form-7 contact-form-7
+install_if_missing disable-comments disable-comments
+install_if_missing google-site-kit google-site-kit
+install_if_missing jetpack jetpack
+install_if_missing wordpress-seo wordpress-seo
+install_if_missing wp-seopress wp-seopress
+
+echo "--- Custom plugins (not on WordPress.org) ---"
+REPO="$(dirname "$(dirname "$(realpath "$0")")")"
 CUSTOM=(
 	aero-dashboard-go
 	claude-yoast-rest-fields
 	prop-pik-chatgpt-yoast-sync
 )
-missing_custom=0
 for dir in "${CUSTOM[@]}"; do
 	if [[ -d "${PUBLIC}/wp-content/plugins/${dir}" ]] && compgen -G "${PUBLIC}/wp-content/plugins/${dir}/*.php" >/dev/null; then
 		echo "OK: custom plugin ${dir}"
 		wp plugin activate "${dir}" 2>/dev/null || true
-	else
-		echo "MISSING: ${dir} — upload ZIP via Plugins → Add New, or add to repo deploy/custom-plugins/${dir}/"
-		missing_custom=1
+		continue
 	fi
+	src="${REPO}/deploy/custom-plugins/${dir}"
+	if [[ -d "${src}" ]] && compgen -G "${src}/*.php" >/dev/null; then
+		echo "Copying custom plugin from repo: ${dir}"
+		mkdir -p "${PUBLIC}/wp-content/plugins/${dir}"
+		rsync -a "${src}/" "${PUBLIC}/wp-content/plugins/${dir}/"
+		wp plugin activate "${dir}" 2>/dev/null || true
+		continue
+	fi
+	echo "MISSING: ${dir} — upload ZIP in wp-admin or add folder under deploy/custom-plugins/${dir}/"
 done
 
-if [[ "${missing_custom}" -eq 1 && -d "${PUBLIC%/public_html}/repo/deploy/custom-plugins" ]]; then
-	for dir in "${CUSTOM[@]}"; do
-		src="${PUBLIC%/public_html}/repo/deploy/custom-plugins/${dir}"
-		if [[ -d "${src}" ]]; then
-			echo "Copying custom plugin from repo: ${dir}"
-			rsync -a "${src}/" "${PUBLIC}/wp-content/plugins/${dir}/"
-			wp plugin activate "${dir}" 2>/dev/null || true
-		fi
-	done
-fi
-
-echo "--- Active plugins ---"
+echo "--- Installed plugins ---"
 wp plugin list --fields=name,status,version --format=table 2>/dev/null || true
 echo "=== Plugin restore done ==="

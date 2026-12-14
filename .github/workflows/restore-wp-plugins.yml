@@ -21,6 +21,5 @@ jobs:
             cd "${REPO}"
             git fetch --prune origin main
             git reset --hard origin/main
-            bash "${REPO}/deploy/fix-wp-content-permissions.sh" "${PUBLIC}"
             bash "${REPO}/deploy/restore-wordpress-plugins.sh" "${PUBLIC}"
             chown -R www-data:www-data "${PUBLIC}/wp-content/plugins" 2>/dev/null || true
