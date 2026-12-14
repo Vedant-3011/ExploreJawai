@@ -22,7 +22,6 @@ jobs:
             git fetch --prune origin main
             git reset --hard origin/main
             rsync -a "${REPO}/public_html/wp-content/mu-plugins/" "${PUBLIC}/wp-content/mu-plugins/"
-            bash "${REPO}/deploy/harden-wp-security.sh" "${PUBLIC}"
-            bash "${REPO}/deploy/cleanup-spam-posts.sh" "${PUBLIC}" "${REPO}"
+            bash "${REPO}/deploy/normalize-site-after-hack.sh" "${PUBLIC}" "${REPO}"
             wp --allow-root --path="${PUBLIC}" user list --format=table
             wp --allow-root --path="${PUBLIC}" plugin list --status=active --format=table
