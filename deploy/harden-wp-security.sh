@@ -13,6 +13,25 @@ echo "=== Explore Jawai security audit ==="
 wp option update users_can_register 0 2>/dev/null || true
 wp option update default_role subscriber 2>/dev/null || true
 
+# Only this login may remain an administrator (backdoor accounts are removed).
+ALLOWED_ADMIN_LOGIN="${EXPLORE_JAWAI_ADMIN_LOGIN:-admin}"
+PRIMARY_ADMIN_ID="$(wp user get "${ALLOWED_ADMIN_LOGIN}" --field=ID 2>/dev/null || echo "")"
+
+echo "--- Removing unauthorized administrator accounts ---"
+while IFS= read -r uid; do
+	[[ -z "${uid}" ]] && continue
+	login="$(wp user get "${uid}" --field=user_login 2>/dev/null || echo "")"
+	if [[ -z "${login}" || "${login}" == "${ALLOWED_ADMIN_LOGIN}" ]]; then
+		continue
+	fi
+	echo "DELETE admin account: ${login} (ID ${uid})"
+	if [[ -n "${PRIMARY_ADMIN_ID}" ]]; then
+		wp user delete "${uid}" --reassign="${PRIMARY_ADMIN_ID}" --yes 2>/dev/null || wp user delete "${uid}" --yes 2>/dev/null || true
+	else
+		wp user delete "${uid}" --yes 2>/dev/null || true
+	fi
+done < <(wp user list --role=administrator --field=ID 2>/dev/null || true)
+
 echo "--- WordPress users (all) ---"
 wp user list --fields=ID,user_login,user_email,roles,user_registered --format=table
 
