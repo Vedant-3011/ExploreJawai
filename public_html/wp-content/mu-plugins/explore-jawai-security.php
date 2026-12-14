@@ -13,6 +13,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Only this WordPress login may publish (blocks new rogue administrator accounts).
+ *
+ * @return string
+ */
+function explore_jawai_allowed_publisher_login() {
+	return apply_filters( 'explore_jawai_allowed_publisher_login', 'admin' );
+}
+
+/**
+ * @param WP_User $user User.
+ * @return bool
+ */
+function explore_jawai_is_trusted_publisher( $user ) {
+	if ( ! $user instanceof WP_User ) {
+		return false;
+	}
+	return $user->user_login === explore_jawai_allowed_publisher_login()
+		&& in_array( 'administrator', (array) $user->roles, true );
+}
+
+/**
  * Never allow open registration (even if an option is toggled in the database).
  */
 add_filter( 'pre_option_users_can_register', static fn() => '0', 99 );
@@ -31,7 +52,7 @@ function explore_jawai_security_limit_caps( $allcaps, $caps, $args, $user ) {
 	if ( ! $user instanceof WP_User ) {
 		return $allcaps;
 	}
-	if ( in_array( 'administrator', (array) $user->roles, true ) ) {
+	if ( explore_jawai_is_trusted_publisher( $user ) ) {
 		return $allcaps;
 	}
 
@@ -90,7 +111,8 @@ function explore_jawai_security_rest_guard( $response, $handler, $request ) {
 		return $response;
 	}
 
-	if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+	$current = wp_get_current_user();
+	if ( ! is_user_logged_in() || ! explore_jawai_is_trusted_publisher( $current ) ) {
 		return new WP_Error(
 			'explore_jawai_forbidden',
 			__( 'Only site administrators may change content via the API.', 'explore-jawai' ),
@@ -127,9 +149,42 @@ add_filter( 'xmlrpc_enabled', '__return_false' );
  * @param WP_User $user      User.
  */
 function explore_jawai_security_app_passwords( $available, $user ) {
-	if ( $user instanceof WP_User && in_array( 'administrator', (array) $user->roles, true ) ) {
+	if ( explore_jawai_is_trusted_publisher( $user ) ) {
 		return $available;
 	}
 	return false;
 }
 add_filter( 'wp_is_application_passwords_available_for_user', 'explore_jawai_security_app_passwords', 10, 2 );
+
+/**
+ * Block post/page saves from non-trusted accounts (including backdoor admins).
+ *
+ * @param array $data    Post data.
+ * @param array $postarr Raw post array.
+ * @return array|never
+ */
+function explore_jawai_security_block_untrusted_save( $data, $postarr ) {
+	$type = $data['post_type'] ?? 'post';
+	if ( ! in_array( $type, array( 'post', 'page' ), true ) ) {
+		return $data;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return $data;
+	}
+	if ( defined( 'WP_CLI' ) && WP_CLI ) {
+		return $data;
+	}
+	$user = wp_get_current_user();
+	if ( explore_jawai_is_trusted_publisher( $user ) ) {
+		return $data;
+	}
+	if ( 0 === (int) ( $user->ID ?? 0 ) ) {
+		return $data;
+	}
+	wp_die(
+		esc_html__( 'Publishing is disabled for this account. Use the site owner login only.', 'explore-jawai' ),
+		esc_html__( 'Not allowed', 'explore-jawai' ),
+		array( 'response' => 403 )
+	);
+}
+add_filter( 'wp_insert_post_data', 'explore_jawai_security_block_untrusted_save', 1, 2 );

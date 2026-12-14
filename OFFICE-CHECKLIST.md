@@ -17,7 +17,7 @@ Use this when you are back at the office. **Online site:** https://explorejawai.
 
 1. [ ] **Change password** — Users → Profile (`admin`) → set a **new strong password** (old one may have been exposed when the site was hacked).
 2. [ ] **Two-factor login** — install **Two-Factor** (WordPress.org) or use Jetpack’s protect/login features; enable 2FA for `admin`.
-3. [ ] **Review posts** — Posts → All Posts → move to **Trash** anything you did not write (attackers used extra admin accounts in Dec 2025).
+3. [ ] **Review posts** — Posts → **All Posts** (top: show **All** / **Trash**). We run **Emergency spam cleanup** on the server to delete posts not on the allowlist; only keep real Jawai guides. If spam returns, **change your `admin` password immediately** (attackers may still know it).
 4. [ ] **One SEO plugin** — you have **Yoast** and **SEOPress**; **deactivate** the one you do not use (both active can break SEO).
 5. [ ] **Custom plugins** (if you still need them) — upload ZIPs again under **Plugins → Add New → Upload**:
    - `aero-dashboard-go`
