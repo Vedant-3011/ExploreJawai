@@ -533,7 +533,8 @@ body.ej-editorial .explore-jawai-footer-banner {
 	border-top: 1px solid var(--ej-line);
 }
 
-.ej-blog-pagination .page-numbers {
+/* ul.page-numbers only — WP also puts .page-numbers on each <a>/<span> */
+body.ej-editorial .ej-blog-pagination ul.page-numbers {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem 0.65rem;
@@ -544,43 +545,114 @@ body.ej-editorial .explore-jawai-footer-banner {
 	justify-content: center;
 }
 
-.ej-blog-pagination li {
+body.ej-editorial .ej-blog-pagination ul.page-numbers > li {
 	margin: 0;
 	padding: 0;
+	list-style: none;
 }
 
-.ej-blog-pagination a,
-.ej-blog-pagination span {
+body.ej-editorial .ej-blog-pagination a.page-numbers,
+body.ej-editorial .ej-blog-pagination span.page-numbers {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	box-sizing: border-box;
 	min-width: 2.5rem;
+	min-height: 2.5rem;
 	padding: 0.5rem 0.85rem;
 	font-size: 0.88rem;
 	font-weight: 700;
+	line-height: 1.2;
 	text-decoration: none;
 	border: 1px solid var(--ej-line);
 	border-radius: 3px;
 	color: var(--ej-ink);
 	background: var(--ej-white);
+	box-shadow: none;
 }
 
-.ej-blog-pagination a:hover {
+body.ej-editorial .ej-blog-pagination a.page-numbers:hover {
 	border-color: var(--ej-clay);
 	color: var(--ej-clay);
+	background: var(--ej-white);
 }
 
-.ej-blog-pagination .current {
+body.ej-editorial .ej-blog-pagination span.page-numbers.current {
 	background: var(--ej-green);
 	border-color: var(--ej-green);
 	color: #fff;
 }
 
-.ej-blog-pagination .dots {
+body.ej-editorial .ej-blog-pagination span.page-numbers.dots {
 	border: none;
 	background: transparent;
 	min-width: auto;
+	min-height: auto;
 	padding: 0.5rem 0.25rem;
+	font-weight: 600;
+	color: var(--ej-muted);
+}
+
+body.ej-editorial .ej-blog-pagination a.page-numbers.prev,
+body.ej-editorial .ej-blog-pagination a.page-numbers.next {
+	min-width: auto;
+	padding: 0.5rem 1rem;
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+}
+
+/* Block editor Query loop pagination (index / patterns) — match journal pills */
+body.ej-editorial .wp-block-query-pagination {
+	margin-top: 2.25rem !important;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--ej-line);
+	gap: 0.5rem 0.65rem !important;
+	justify-content: center !important;
+	flex-wrap: wrap;
+}
+
+body.ej-editorial .wp-block-query-pagination .wp-block-query-pagination-previous,
+body.ej-editorial .wp-block-query-pagination .wp-block-query-pagination-next,
+body.ej-editorial .wp-block-query-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 2.5rem;
+	min-height: 2.5rem;
+	padding: 0.5rem 0.85rem !important;
+	margin: 0 !important;
+	font-size: 0.88rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-decoration: none !important;
+	border: 1px solid var(--ej-line) !important;
+	border-radius: 3px !important;
+	color: var(--ej-ink) !important;
+	background: var(--ej-white) !important;
+	box-shadow: none !important;
+}
+
+body.ej-editorial .wp-block-query-pagination .wp-block-query-pagination-previous:hover,
+body.ej-editorial .wp-block-query-pagination .wp-block-query-pagination-next:hover,
+body.ej-editorial .wp-block-query-pagination a.page-numbers:hover {
+	border-color: var(--ej-clay) !important;
+	color: var(--ej-clay) !important;
+	background: var(--ej-white) !important;
+}
+
+body.ej-editorial .wp-block-query-pagination span.page-numbers.current {
+	background: var(--ej-green) !important;
+	border-color: var(--ej-green) !important;
+	color: #fff !important;
+}
+
+body.ej-editorial .wp-block-query-pagination .wp-block-query-pagination-previous,
+body.ej-editorial .wp-block-query-pagination .wp-block-query-pagination-next {
+	min-width: auto;
+	padding: 0.5rem 1rem !important;
+	font-size: 0.82rem;
 }
 
 /* —— Blog index (prototype blog.html) —— */
@@ -733,9 +805,8 @@ body.ej-editorial .explore-jawai-sidebar .wp-block-latest-posts__post-date {
 
 body.ej-editorial .ej-single-content-col .ej-single-prose,
 body.ej-editorial .ej-single-content-col .wp-block-post-content {
-	margin-left: 0;
-	margin-right: 0;
-	max-width: 100%;
+	max-width: min(720px, 100%);
+	margin-inline: auto;
 }
 
 @media (max-width: 960px) and (min-width: 851px) {
