@@ -26,7 +26,7 @@ The **public website** (homepage, blog, contact) uses the Explore Jawai theme an
 
 1. **Log out and log in again** as `admin`.
 2. **Change your password** (Users → Profile).
-3. Go to **Posts → All Posts**.
+3. Go to **Posts → All Posts** — titles should read as **normal horizontal lines** (not one letter per line). The wide “Meta Description” column was removed from this screen; edit SEO inside each post in Yoast if needed.
 4. Top of the list: open the status filter and choose **Published** — you should see about **22** real articles, not hundreds.
 5. Choose **Trash** — if anything is left, **Empty Trash**.
 6. **Plugins** — red “file does not exist” messages should be gone after reinstall. If not, **Plugins → Add New** and reinstall, or run GitHub Action **Restore WordPress plugins**.

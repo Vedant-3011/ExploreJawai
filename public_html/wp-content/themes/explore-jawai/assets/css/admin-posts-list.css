@@ -1,0 +1,43 @@
+/* wp-admin Posts list: prevent crushed title / vertical letter stacking (Yoast extra columns). */
+body.edit-php .wp-list-table.posts {
+	table-layout: fixed;
+	width: 100%;
+}
+
+body.edit-php .wp-list-table.posts .column-title {
+	width: 32% !important;
+	min-width: 240px !important;
+	white-space: normal !important;
+	word-break: normal !important;
+	overflow-wrap: break-word !important;
+}
+
+body.edit-php .wp-list-table.posts .column-title a,
+body.edit-php .wp-list-table.posts .column-title .row-title {
+	display: inline !important;
+	white-space: normal !important;
+	word-break: normal !important;
+	line-height: 1.4 !important;
+}
+
+body.edit-php .wp-list-table.posts th,
+body.edit-php .wp-list-table.posts td {
+	white-space: normal !important;
+	word-break: normal !important;
+	vertical-align: top;
+}
+
+body.edit-php .wp-list-table.posts .column-wpseo-score,
+body.edit-php .wp-list-table.posts .column-wpseo-score-readability {
+	width: 72px !important;
+}
+
+body.edit-php .wp-list-table.posts .column-categories,
+body.edit-php .wp-list-table.posts .column-tags {
+	width: 12% !important;
+	min-width: 100px !important;
+}
+
+body.edit-php .wp-list-table.posts .column-date {
+	width: 140px !important;
+}
