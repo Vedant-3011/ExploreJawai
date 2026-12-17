@@ -56,6 +56,17 @@ function explore_jawai_security_limit_caps( $allcaps, $caps, $args, $user ) {
 		return $allcaps;
 	}
 
+	/*
+	 * Site owner login must never be locked out of wp-admin if role meta was corrupted
+	 * (e.g. after manual DB edits). Restore full administrator capabilities from the role.
+	 */
+	if ( $user->user_login === explore_jawai_allowed_publisher_login() ) {
+		$admin_role = get_role( 'administrator' );
+		if ( $admin_role && ! empty( $admin_role->capabilities ) ) {
+			return array_merge( $allcaps, $admin_role->capabilities );
+		}
+	}
+
 	$blocked = array(
 		'publish_posts',
 		'edit_posts',
