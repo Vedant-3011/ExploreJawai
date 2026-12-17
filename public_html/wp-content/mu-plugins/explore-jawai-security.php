@@ -84,9 +84,94 @@ function explore_jawai_security_limit_caps( $allcaps, $caps, $args, $user ) {
 		$allcaps[ $cap ] = false;
 	}
 
+	/*
+	 * Any administrator must see the full Posts list in wp-admin (all authors/statuses).
+	 * Only the trusted login may save/publish (wp_insert_post_data + blocked caps above).
+	 */
+	if ( in_array( 'administrator', (array) $user->roles, true ) ) {
+		$allcaps['edit_posts']             = true;
+		$allcaps['edit_others_posts']      = true;
+		$allcaps['edit_published_posts']   = true;
+		$allcaps['edit_private_posts']     = true;
+		$allcaps['read_private_posts']     = true;
+		$allcaps['read']                   = true;
+	}
+
 	return $allcaps;
 }
 add_filter( 'user_has_cap', 'explore_jawai_security_limit_caps', 99, 4 );
+
+/**
+ * Administrators should always query all posts on Posts → All Posts (not "Mine" only).
+ *
+ * @param WP_Query $query Main admin query.
+ */
+function explore_jawai_admin_posts_list_query( $query ) {
+	if ( ! is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+
+	global $pagenow;
+	if ( 'edit.php' !== $pagenow ) {
+		return;
+	}
+
+	$post_type = $query->get( 'post_type' );
+	if ( $post_type && 'post' !== $post_type ) {
+		return;
+	}
+
+	$user = wp_get_current_user();
+	if ( ! $user instanceof WP_User || ! in_array( 'administrator', (array) $user->roles, true ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'edit_others_posts' ) ) {
+		return;
+	}
+
+	$query->set( 'author', '' );
+	if ( ! isset( $_GET['post_status'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$query->set( 'post_status', array( 'publish', 'future', 'draft', 'pending', 'private' ) );
+	}
+}
+add_action( 'pre_get_posts', 'explore_jawai_admin_posts_list_query', 999 );
+
+/**
+ * Explain when wp-admin only shows a subset of posts.
+ */
+function explore_jawai_admin_posts_list_notice() {
+	if ( ! is_admin() ) {
+		return;
+	}
+
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'edit-post' !== $screen->id ) {
+		return;
+	}
+
+	$user = wp_get_current_user();
+	if ( $user instanceof WP_User && explore_jawai_is_trusted_publisher( $user ) ) {
+		return;
+	}
+
+	if ( current_user_can( 'edit_posts' ) && ! current_user_can( 'edit_others_posts' ) ) {
+		echo '<div class="notice notice-warning"><p>';
+		echo esc_html__(
+			'You only see posts you authored. Log in with the site owner username (admin) to view and edit every article.',
+			'explore-jawai'
+		);
+		echo '</p></div>';
+	} elseif ( ! current_user_can( 'edit_posts' ) ) {
+		echo '<div class="notice notice-error"><p>';
+		echo esc_html__(
+			'Your account cannot manage posts. Use the administrator account created during setup (username: admin).',
+			'explore-jawai'
+		);
+		echo '</p></div>';
+	}
+}
+add_action( 'admin_notices', 'explore_jawai_admin_posts_list_notice' );
 
 /**
  * REST API: only administrators may create or update posts/pages/users.

@@ -41,3 +41,19 @@ body.edit-php .wp-list-table.posts .column-tags {
 body.edit-php .wp-list-table.posts .column-date {
 	width: 140px !important;
 }
+
+/* Categories / tags — hide broken Yoast icon columns after core updates */
+body.edit-tags-php .wp-list-table.tags {
+	table-layout: fixed;
+	width: 100%;
+}
+
+body.edit-tags-php .wp-list-table.tags .column-description {
+	width: 28% !important;
+	white-space: normal !important;
+}
+
+body.edit-tags-php .wp-list-table.tags th[class*="wpseo"],
+body.edit-tags-php .wp-list-table.tags td[class*="wpseo"] {
+	display: none !important;
+}
