@@ -27,6 +27,16 @@ Use this when you are back at the office. **Online site:** https://explorejawai.
 6. [ ] **Reconnect services** after reinstall — Google Site Kit, Jetpack, Yoast: open each plugin and sign in / reconnect analytics.
 7. [ ] **Test contact form** — submit a test on https://explorejawai.com/contact/ and confirm email arrives.
 
+### Password reset email not arriving
+
+WordPress sends reset mail with `wp_mail()`. On the VPS, plain **Postfix** often **does not deliver** to Gmail/Outlook (SPF/DKIM). Fix:
+
+1. In **Hostinger hPanel → Emails**, create or confirm mailbox **`admin@explorejawai.com`** and note its **email password**.
+2. On the server, copy `deploy/wp-mail-secrets.php.example` to **`public_html/wp-mail-secrets.php`**, fill in SMTP user/password (file is **not** in Git; deploy excludes it).
+3. **Settings → General** — set **Administration Email Address** to the same mailbox you can read.
+4. GitHub → **Actions → Diagnose / fix WordPress mail** — run with **send test** = true; check inbox and spam.
+5. **Without email:** add GitHub repo secret **`WP_ADMIN_NEW_PASSWORD`**, run the same workflow with **reset password** = true, then log in at `/wp-admin/` with username **`admin`** and that new password.
+
 ### Optional (recommended)
 
 - [ ] Install **Wordfence** or **Solid Security** for firewall + login limits.

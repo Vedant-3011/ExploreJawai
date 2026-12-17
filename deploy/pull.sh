@@ -14,6 +14,7 @@ git reset --hard "origin/main" 2>/dev/null || git pull --ff-only origin main
 
 rsync -a --delete \
   --exclude 'wp-config.php' \
+  --exclude 'wp-mail-secrets.php' \
   --exclude 'wp-content/cache/' \
   --exclude 'wp-content/uploads/' \
   --exclude 'wp-content/upgrade/' \

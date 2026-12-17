@@ -1,0 +1,49 @@
+name: Diagnose / fix WordPress mail
+
+on:
+  workflow_dispatch:
+    inputs:
+      send_test:
+        description: "Send wp_mail test to admin_email (true/false)"
+        required: false
+        default: "false"
+      reset_password:
+        description: "Reset admin password using secret WP_ADMIN_NEW_PASSWORD (true/false)"
+        required: false
+        default: "false"
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Server mail diagnostic (and optional test / password reset)
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          WP_ADMIN_NEW_PASSWORD: ${{ secrets.WP_ADMIN_NEW_PASSWORD }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: WP_ADMIN_NEW_PASSWORD
+          script_stop: true
+          script: |
+            REPO=/var/www/html/domain/explorejawai.com/repo
+            PUBLIC=/var/www/html/domain/explorejawai.com/public_html
+            cd "${REPO}"
+            git fetch origin
+            git reset --hard origin/main
+            rsync -a "${REPO}/public_html/wp-content/mu-plugins/" "${PUBLIC}/wp-content/mu-plugins/"
+            bash "${REPO}/deploy/ensure-mail-transport.sh"
+            bash "${REPO}/deploy/diagnose-wp-mail.sh" "${PUBLIC}"
+            if [[ "${{ inputs.send_test }}" == "true" ]]; then
+              ADMIN_TO="$(wp --allow-root --path="${PUBLIC}" option get admin_email 2>/dev/null || echo "")"
+              if [[ -n "${ADMIN_TO}" ]]; then
+                export EXPLORE_JAWAI_MAIL_TEST_TO="${ADMIN_TO}"
+                bash "${REPO}/deploy/diagnose-wp-mail.sh" "${PUBLIC}"
+              fi
+            fi
+            if [[ "${{ inputs.reset_password }}" == "true" ]]; then
+              bash "${REPO}/deploy/reset-admin-password.sh" "${PUBLIC}"
+            fi
